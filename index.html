@@ -5,35 +5,41 @@
   <title>Blockus problem</title>
   <style>
     body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 2rem; }
+    #controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+    #controls input { width: 4rem; }
     #message { margin-top: 1rem; font-size: 1.1rem; }
   </style>
 </head>
 <body>
   <h1>Problema 1</h1>
+  <div id="controls">
+    <label>Filas <input id="rows" type="number" value="6"></label>
+    <label>Columnas <input id="cols" type="number" value="5"></label>
+    <button id="solve">Resolver</button>
+  </div>
   <canvas id="board"></canvas>
   <p id="message"></p>
 
   <script src="solver.js"></script>
   <script src="outline.js"></script>
+  <script src="size.js"></script>
   <script>
-    // Problema 1 de problem.md: tablero de 5 columnas x 6 filas
-    const problem = {
-      rows: 6,
-      cols: 5,
-      pieces: [
-        { name: 'T', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
-        { name: 'S', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
-        { name: 'D', cells: [[0, 0], [0, 1]] },
-      ],
-    };
+    // Piezas del Problema 1 de problem.md
+    const pieces = [
+      { name: 'T', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
+      { name: 'S', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+      { name: 'D', cells: [[0, 0], [0, 1]] },
+    ];
 
     const CELL = 60;
     const canvas = document.getElementById('board');
-    canvas.width = problem.cols * CELL;
-    canvas.height = problem.rows * CELL;
     const ctx = canvas.getContext('2d');
+    const message = document.getElementById('message');
 
-    function drawBoard(solution) {
+    function drawBoard(problem, solution) {
+      canvas.width = problem.cols * CELL;
+      canvas.height = problem.rows * CELL;
+
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -72,13 +78,31 @@
       ctx.lineWidth = 1;
     }
 
-    const solution = solve(problem);
-    if (solution) {
-      drawBoard(solution);
-    } else {
-      canvas.style.display = 'none';
-      document.getElementById('message').textContent = 'Este problema no tiene solución.';
+    function run() {
+      const size = validateSize(
+        Number(document.getElementById('rows').value),
+        Number(document.getElementById('cols').value)
+      );
+      if (!size.ok) {
+        canvas.style.display = 'none';
+        message.textContent = size.message;
+        return;
+      }
+
+      const problem = { rows: size.rows, cols: size.cols, pieces };
+      const solution = solve(problem);
+      if (solution) {
+        canvas.style.display = '';
+        message.textContent = '';
+        drawBoard(problem, solution);
+      } else {
+        canvas.style.display = 'none';
+        message.textContent = 'Este problema no tiene solución.';
+      }
     }
+
+    document.getElementById('solve').addEventListener('click', run);
+    run();
   </script>
 </body>
 </html>
