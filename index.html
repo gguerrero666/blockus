@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Blockus problem</title>
+  <style>
+    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 2rem; }
+    #message { margin-top: 1rem; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <h1>Problema 1</h1>
+  <canvas id="board"></canvas>
+  <p id="message"></p>
+
+  <script src="solver.js"></script>
+  <script>
+    // Problema 1 de problem.md: tablero de 5 columnas x 6 filas
+    const problem = {
+      rows: 6,
+      cols: 5,
+      pieces: [
+        { name: 'T', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
+        { name: 'S', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+        { name: 'D', cells: [[0, 0], [0, 1]] },
+      ],
+    };
+
+    const CELL = 60;
+    const canvas = document.getElementById('board');
+    canvas.width = problem.cols * CELL;
+    canvas.height = problem.rows * CELL;
+    const ctx = canvas.getContext('2d');
+
+    function drawBoard(solution) {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#4a90d9';
+      for (const piece of solution) {
+        for (const [r, c] of piece.cells) {
+          ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+        }
+      }
+
+      ctx.strokeStyle = '#333';
+      for (let r = 0; r <= problem.rows; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, r * CELL);
+        ctx.lineTo(canvas.width, r * CELL);
+        ctx.stroke();
+      }
+      for (let c = 0; c <= problem.cols; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * CELL, 0);
+        ctx.lineTo(c * CELL, canvas.height);
+        ctx.stroke();
+      }
+    }
+
+    const solution = solve(problem);
+    if (solution) {
+      drawBoard(solution);
+    } else {
+      canvas.style.display = 'none';
+      document.getElementById('message').textContent = 'Este problema no tiene solución.';
+    }
+  </script>
+</body>
+</html>
