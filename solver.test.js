@@ -89,3 +89,24 @@ test('devuelve null cuando las piezas no caben en el tablero', () => {
 
   assert.strictEqual(solve(tiny), null);
 });
+
+test('resuelve girando una pieza cuando solo cabe girada', () => {
+  const column = { rows: 3, cols: 1, pieces: [{ name: 'D', cells: [[0, 0], [0, 1]] }] };
+
+  const solution = solve(column);
+
+  assert.ok(solution, 'se esperaba una solución girando la D');
+  const [[r1, c1], [r2, c2]] = solution[0].cells;
+  assert.strictEqual(c1, c2, 'las dos celdas deben estar en la misma columna');
+  assert.strictEqual(Math.abs(r1 - r2), 1, 'las dos celdas deben estar en filas consecutivas');
+});
+
+test('devuelve null cuando las piezas caben pero ninguna puede cubrir una esquina', () => {
+  const cross = {
+    rows: 3,
+    cols: 3,
+    pieces: [{ name: 'X', cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]] }],
+  };
+
+  assert.strictEqual(solve(cross), null);
+});
