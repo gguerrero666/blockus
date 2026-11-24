@@ -14,6 +14,7 @@
   <p id="message"></p>
 
   <script src="solver.js"></script>
+  <script src="outline.js"></script>
   <script>
     // Problema 1 de problem.md: tablero de 5 columnas x 6 filas
     const problem = {
@@ -56,6 +57,19 @@
         ctx.lineTo(c * CELL, canvas.height);
         ctx.stroke();
       }
+
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'square';
+      for (const piece of solution) {
+        for (const [[r1, c1], [r2, c2]] of outlineEdges(piece.cells)) {
+          ctx.beginPath();
+          ctx.moveTo(c1 * CELL, r1 * CELL);
+          ctx.lineTo(c2 * CELL, r2 * CELL);
+          ctx.stroke();
+        }
+      }
+      ctx.lineWidth = 1;
     }
 
     const solution = solve(problem);
