@@ -110,3 +110,25 @@ test('devuelve null cuando las piezas caben pero ninguna puede cubrir una esquin
 
   assert.strictEqual(solve(cross), null);
 });
+
+test('termina en pocos segundos con seis piezas de una celda además de T, S y D', () => {
+  const { spawnSync } = require('node:child_process');
+  const script = `
+    const { solve } = require('./solver.js');
+    const pieces = [
+      { name: 'T', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
+      { name: 'S', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+      { name: 'D', cells: [[0, 0], [0, 1]] },
+      ...Array.from({ length: 6 }, (_, i) => ({ name: 'M' + i, cells: [[0, 0]] })),
+    ];
+    console.log(JSON.stringify(solve({ rows: 6, cols: 5, pieces })));
+  `;
+
+  const run = spawnSync(process.execPath, ['-e', script], { cwd: __dirname, timeout: 5000 });
+
+  assert.ok(!run.error, 'la búsqueda no terminó en 5 segundos');
+  assert.strictEqual(run.status, 0);
+  const solution = JSON.parse(run.stdout.toString());
+  assert.ok(solution, 'se esperaba una solución');
+  assert.strictEqual(solution.length, 9, 'deben colocarse las 9 piezas');
+});
