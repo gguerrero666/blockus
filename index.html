@@ -8,14 +8,32 @@
     #controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
     #controls input { width: 4rem; }
     #message { margin-top: 1rem; font-size: 1.1rem; }
+    #editor { display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 1rem; }
+    #draw { display: grid; grid-template-columns: repeat(5, 36px); gap: 2px; margin-bottom: 0.5rem; }
+    #draw div { width: 36px; height: 36px; background: #eee; cursor: pointer; }
+    #draw div.on { background: #4a90d9; }
+    #piece-list { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
+    #piece-message { color: #b00020; min-height: 1.2rem; }
   </style>
 </head>
 <body>
-  <h1>Problema 1</h1>
+  <h1>Blockus</h1>
   <div id="controls">
     <label>Filas <input id="rows" type="number" value="6"></label>
     <label>Columnas <input id="cols" type="number" value="5"></label>
     <button id="solve">Resolver</button>
+  </div>
+  <div id="editor">
+    <div>
+      <h3>Dibujar pieza</h3>
+      <div id="draw"></div>
+      <button id="add-piece">Añadir pieza</button>
+      <p id="piece-message"></p>
+    </div>
+    <div>
+      <h3>Piezas del problema</h3>
+      <div id="piece-list"></div>
+    </div>
   </div>
   <canvas id="board"></canvas>
   <p id="message"></p>
@@ -23,86 +41,7 @@
   <script src="solver.js"></script>
   <script src="outline.js"></script>
   <script src="size.js"></script>
-  <script>
-    // Piezas del Problema 1 de problem.md
-    const pieces = [
-      { name: 'T', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
-      { name: 'S', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
-      { name: 'D', cells: [[0, 0], [0, 1]] },
-    ];
-
-    const CELL = 60;
-    const canvas = document.getElementById('board');
-    const ctx = canvas.getContext('2d');
-    const message = document.getElementById('message');
-
-    function drawBoard(problem, solution) {
-      canvas.width = problem.cols * CELL;
-      canvas.height = problem.rows * CELL;
-
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = '#4a90d9';
-      for (const piece of solution) {
-        for (const [r, c] of piece.cells) {
-          ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
-        }
-      }
-
-      ctx.strokeStyle = '#333';
-      for (let r = 0; r <= problem.rows; r++) {
-        ctx.beginPath();
-        ctx.moveTo(0, r * CELL);
-        ctx.lineTo(canvas.width, r * CELL);
-        ctx.stroke();
-      }
-      for (let c = 0; c <= problem.cols; c++) {
-        ctx.beginPath();
-        ctx.moveTo(c * CELL, 0);
-        ctx.lineTo(c * CELL, canvas.height);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'square';
-      for (const piece of solution) {
-        for (const [[r1, c1], [r2, c2]] of outlineEdges(piece.cells)) {
-          ctx.beginPath();
-          ctx.moveTo(c1 * CELL, r1 * CELL);
-          ctx.lineTo(c2 * CELL, r2 * CELL);
-          ctx.stroke();
-        }
-      }
-      ctx.lineWidth = 1;
-    }
-
-    function run() {
-      const size = validateSize(
-        Number(document.getElementById('rows').value),
-        Number(document.getElementById('cols').value)
-      );
-      if (!size.ok) {
-        canvas.style.display = 'none';
-        message.textContent = size.message;
-        return;
-      }
-
-      const problem = { rows: size.rows, cols: size.cols, pieces };
-      const solution = solve(problem);
-      if (solution) {
-        canvas.style.display = '';
-        message.textContent = '';
-        drawBoard(problem, solution);
-      } else {
-        canvas.style.display = 'none';
-        message.textContent = 'Este problema no tiene solución.';
-      }
-    }
-
-    document.getElementById('solve').addEventListener('click', run);
-    run();
-  </script>
+  <script src="piece.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
