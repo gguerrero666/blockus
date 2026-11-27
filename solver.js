@@ -75,4 +75,12 @@ function shapeKey(cells) {
   return keys.sort()[0];
 }
 
-if (typeof module !== 'undefined') module.exports = { solve };
+// Código de un Web Worker que resuelve el problema que recibe. Se arma a partir de estas mismas
+// funciones porque el navegador no deja cargar un worker desde un archivo al abrir la página
+// con doble clic. Toda función que use `solve` debe estar en esta lista.
+function workerSource() {
+  const functions = [solve, place, orientations, shapeKey].map(String).join('\n');
+  return `${functions}\nonmessage = (e) => postMessage(solve(e.data));`;
+}
+
+if (typeof module !== 'undefined') module.exports = { solve, workerSource };

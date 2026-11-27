@@ -132,3 +132,20 @@ test('termina en pocos segundos con seis piezas de una celda además de T, S y D
   assert.ok(solution, 'se esperaba una solución');
   assert.strictEqual(solution.length, 9, 'deben colocarse las 9 piezas');
 });
+
+test('el código armado para el worker resuelve un problema por sí solo, sin nada más de la página', () => {
+  const vm = require('node:vm');
+  const { workerSource } = require('./solver.js');
+  // Entorno vacío, como el de un worker: lo único disponible es postMessage.
+  const replies = [];
+  const sandbox = { postMessage: (data) => replies.push(JSON.parse(JSON.stringify(data))) };
+  vm.createContext(sandbox);
+
+  vm.runInContext(workerSource(), sandbox);
+  sandbox.onmessage({ data: { rows: 3, cols: 1, pieces: [{ name: 'D', cells: [[0, 0], [0, 1]] }] } });
+
+  assert.strictEqual(replies.length, 1);
+  assert.strictEqual(replies[0].length, 1);
+  assert.strictEqual(replies[0][0].name, 'D');
+  assert.deepStrictEqual(replies[0][0].cells.map(([, c]) => c), [0, 0], 'la D debe quedar vertical');
+});

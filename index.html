@@ -12,6 +12,7 @@
     #draw { display: grid; grid-template-columns: repeat(5, 36px); gap: 2px; margin-bottom: 0.5rem; }
     #draw div { width: 36px; height: 36px; background: #eee; cursor: pointer; }
     #draw div.on { background: #4a90d9; }
+    #draw.locked { pointer-events: none; opacity: 0.5; }
     #piece-list { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
     #piece-message { color: #b00020; min-height: 1.2rem; }
   </style>
@@ -42,6 +43,7 @@
   <script src="outline.js"></script>
   <script src="size.js"></script>
   <script src="piece.js"></script>
+  <script src="search.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

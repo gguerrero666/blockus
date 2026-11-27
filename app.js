@@ -52,27 +52,59 @@ function drawBoard(problem, solution) {
   ctx.lineWidth = 1;
 }
 
+// La búsqueda corre en un Web Worker para no congelar la página.
+const workerUrl = URL.createObjectURL(new Blob([workerSource()], { type: 'text/javascript' }));
+const search = createSearch({
+  createWorker: () => new Worker(workerUrl),
+  setTimeout,
+  clearTimeout,
+});
+
+function showMessage(text) {
+  canvas.style.display = 'none';
+  message.textContent = text;
+}
+
+// Mientras se busca, el problema no se puede cambiar (tamaño ni piezas):
+// así el resultado siempre corresponde a lo que se ve en pantalla.
+function setEditingLocked(locked) {
+  document.getElementById('rows').disabled = locked;
+  document.getElementById('cols').disabled = locked;
+  document.getElementById('add-piece').disabled = locked;
+  document.getElementById('solve').disabled = locked;
+  document.getElementById('draw').classList.toggle('locked', locked);
+}
+
 function run() {
   const size = validateSize(
     Number(document.getElementById('rows').value),
     Number(document.getElementById('cols').value)
   );
   if (!size.ok) {
-    canvas.style.display = 'none';
-    message.textContent = size.message;
+    search.cancel();
+    setEditingLocked(false);
+    showMessage(size.message);
     return;
   }
 
   const problem = { rows: size.rows, cols: size.cols, pieces };
-  const solution = solve(problem);
-  if (solution) {
-    canvas.style.display = '';
-    message.textContent = '';
-    drawBoard(problem, solution);
-  } else {
-    canvas.style.display = 'none';
-    message.textContent = 'Este problema no tiene solución.';
-  }
+  showMessage('Buscando solución…');
+  // Antes de buscar: si el worker no se puede crear, el resultado llega de inmediato.
+  setEditingLocked(true);
+  search.search(problem, (result) => {
+    setEditingLocked(false);
+    if (result.status === 'solved') {
+      canvas.style.display = '';
+      message.textContent = '';
+      drawBoard(problem, result.solution);
+    } else if (result.status === 'none') {
+      showMessage('Este problema no tiene solución.');
+    } else if (result.status === 'timeout') {
+      showMessage('No se encontró solución en 10 segundos.');
+    } else {
+      showMessage('La búsqueda falló. Prueba con menos piezas o un tablero más pequeño.');
+    }
+  });
 }
 
 // Editor de piezas: cuadrícula de dibujo de 5x5 y lista de piezas del problema.
@@ -136,9 +168,10 @@ function addPiece() {
   });
   [...drawGrid.children].forEach((cell) => cell.classList.remove('on'));
   renderPieceList();
-  // La solución en pantalla ya no corresponde a las piezas actuales.
-  canvas.style.display = 'none';
-  message.textContent = 'Pulsa "Resolver" para calcular la solución con las piezas actuales.';
+  // La solución en pantalla, o la que se está buscando, ya no corresponde a las piezas actuales.
+  search.cancel();
+  setEditingLocked(false);
+  showMessage('Pulsa "Resolver" para calcular la solución con las piezas actuales.');
 }
 
 document.getElementById('add-piece').addEventListener('click', addPiece);
