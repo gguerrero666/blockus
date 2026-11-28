@@ -82,8 +82,6 @@ function run() {
     Number(document.getElementById('cols').value)
   );
   if (!size.ok) {
-    search.cancel();
-    setEditingLocked(false);
     showMessage(size.message);
     return;
   }
@@ -171,10 +169,15 @@ function renderPieceList() {
   }
 }
 
-function removePiece(index) {
-  pieces.splice(index, 1);
+// Tras cambiar las piezas, el resultado en pantalla ya no les corresponde.
+function onPiecesChanged() {
   renderPieceList();
   showMessage('Pulsa "Resolver" para calcular la solución con las piezas actuales.');
+}
+
+function removePiece(index) {
+  pieces.splice(index, 1);
+  onPiecesChanged();
 }
 
 function addPiece() {
@@ -192,11 +195,7 @@ function addPiece() {
     cells: cells.map(([r, c]) => [r - minR, c - minC]),
   });
   [...drawGrid.children].forEach((cell) => cell.classList.remove('on'));
-  renderPieceList();
-  // La solución en pantalla, o la que se está buscando, ya no corresponde a las piezas actuales.
-  search.cancel();
-  setEditingLocked(false);
-  showMessage('Pulsa "Resolver" para calcular la solución con las piezas actuales.');
+  onPiecesChanged();
 }
 
 document.getElementById('add-piece').addEventListener('click', addPiece);
