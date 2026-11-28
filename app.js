@@ -73,6 +73,7 @@ function setEditingLocked(locked) {
   document.getElementById('add-piece').disabled = locked;
   document.getElementById('solve').disabled = locked;
   document.getElementById('draw').classList.toggle('locked', locked);
+  document.getElementById('piece-list').classList.toggle('locked', locked);
 }
 
 function run() {
@@ -84,6 +85,11 @@ function run() {
     search.cancel();
     setEditingLocked(false);
     showMessage(size.message);
+    return;
+  }
+  const list = validatePieceList(pieces);
+  if (!list.ok) {
+    showMessage(list.message);
     return;
   }
 
@@ -129,7 +135,7 @@ function markedCells() {
 
 function renderPieceList() {
   pieceList.innerHTML = '';
-  for (const piece of pieces) {
+  for (const [index, piece] of pieces.entries()) {
     const mini = document.createElement('canvas');
     const rows = Math.max(...piece.cells.map(([r]) => r)) + 1;
     const cols = Math.max(...piece.cells.map(([, c]) => c)) + 1;
@@ -148,8 +154,27 @@ function renderPieceList() {
       miniCtx.lineTo(c2 * MINI, r2 * MINI);
       miniCtx.stroke();
     }
-    pieceList.appendChild(mini);
+    const remove = document.createElement('button');
+    const icon = document.createElement('img');
+    icon.src = 'trash.png';
+    icon.alt = 'Quitar pieza';
+    remove.appendChild(icon);
+    remove.title = 'Quitar pieza';
+    // El segundo clic de un doble clic caería sobre la pieza que ocupa el hueco: se ignora.
+    remove.addEventListener('click', (e) => {
+      if (e.detail <= 1) removePiece(index);
+    });
+    const item = document.createElement('div');
+    item.className = 'piece';
+    item.append(mini, remove);
+    pieceList.appendChild(item);
   }
+}
+
+function removePiece(index) {
+  pieces.splice(index, 1);
+  renderPieceList();
+  showMessage('Pulsa "Resolver" para calcular la solución con las piezas actuales.');
 }
 
 function addPiece() {

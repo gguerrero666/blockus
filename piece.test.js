@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { validatePiece } = require('./piece.js');
+const { validatePiece, validatePieceList } = require('./piece.js');
 
 test('acepta una pieza de una sola celda', () => {
   assert.deepStrictEqual(validatePiece([[2, 3]]), { ok: true });
@@ -29,4 +29,12 @@ test('rechaza celdas separadas, con un mensaje', () => {
 
   assert.strictEqual(result.ok, false);
   assert.ok(result.message.length > 0);
+});
+
+test('rechaza una lista sin piezas con el mensaje «Añade al menos una pieza.»', () => {
+  assert.deepStrictEqual(validatePieceList([]), { ok: false, message: 'Añade al menos una pieza.' });
+});
+
+test('acepta una lista con al menos una pieza', () => {
+  assert.deepStrictEqual(validatePieceList([{ name: 'D', cells: [[0, 0], [0, 1]] }]), { ok: true });
 });

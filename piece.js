@@ -20,4 +20,11 @@ function validatePiece(cells) {
   return { ok: true };
 }
 
-if (typeof module !== 'undefined') module.exports = { validatePiece };
+function validatePieceList(pieces) {
+  if (pieces.length === 0) {
+    return { ok: false, message: 'Añade al menos una pieza.' };
+  }
+  return { ok: true };
+}
+
+if (typeof module !== 'undefined') module.exports = { validatePiece, validatePieceList };
