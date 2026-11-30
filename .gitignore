@@ -1,0 +1,3 @@
+# Notas locales: no se suben al repositorio. Solo el README.
+*.md
+!README.md

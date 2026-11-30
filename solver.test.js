@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { solve } = require('./solver.js');
 
-// Problema 1 de problem.md: tablero de 5 columnas x 6 filas
+// Problema 1: tablero de 5 columnas x 6 filas
 const problem1 = {
   rows: 6,
   cols: 5,

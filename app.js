@@ -1,4 +1,4 @@
-// Piezas del Problema 1 de problem.md
+// Piezas del Problema 1
 const pieces = [
   { name: 'T', cells: [[0, 0], [0, 1], [0, 2], [1, 1]] },
   { name: 'S', cells: [[0, 0], [0, 1], [1, 0], [1, 1]] },
