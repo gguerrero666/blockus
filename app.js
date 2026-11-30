@@ -263,6 +263,26 @@ function addPiece() {
   onPiecesChanged();
 }
 
+// "Resolver" va junto a filas y columnas; en pantallas estrechas baja justo encima del tablero.
+// El ancho debe coincidir con el de index.html.
+const narrow = matchMedia('(max-width: 600px)');
+function placeSolveButton() {
+  cancelDrag(); // al cambiar de diseño, la pieza arrastrada saltaría lejos del puntero
+  const solveButton = document.getElementById('solve');
+  if (narrow.matches) canvas.before(solveButton);
+  else document.getElementById('controls').appendChild(solveButton);
+}
+narrow.addEventListener('change', placeSolveButton);
+placeSolveButton();
+
+const panelToggle = document.getElementById('panel-toggle');
+panelToggle.addEventListener('click', () => {
+  cancelDrag(); // el panel desplaza la lista de piezas
+  const open = document.body.classList.toggle('panel-open');
+  panelToggle.textContent = `${open ? '▾' : '▸'} Configurar problema`;
+  panelToggle.setAttribute('aria-expanded', open);
+});
+
 document.getElementById('add-piece').addEventListener('click', addPiece);
 document.getElementById('solve').addEventListener('click', run);
 renderPieceList();

@@ -27,7 +27,7 @@ Es el problema que aparece al abrir la página.
 
 ## Cómo usarla
 
-Funciona en la computadora y en el teléfono.
+Funciona en la computadora y en el teléfono. En el teléfono en vertical, el tamaño del tablero y la cuadrícula para dibujar piezas están en el panel "Configurar problema", que se abre y se cierra con un toque. El botón "Resolver" queda justo encima del tablero.
 
 1. **Tablero:** escribe el número de filas y columnas (enteros de 1 a 20).
 2. **Añadir una pieza:** márcala con clics o toques en la cuadrícula de 5 × 5 y pulsa "Añadir pieza". Sus celdas deben estar unidas por los lados.

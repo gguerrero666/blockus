@@ -26,8 +26,13 @@
     #piece-message { color: #b00020; min-height: 1.2rem; }
     /* Un tablero más ancho que la pantalla se reduce sin deformarse. */
     #board { max-width: 100%; height: auto; }
+    #panel-toggle { display: none; }
     /* Pantallas estrechas (teléfono en vertical): todo apilado y fácil de tocar. */
     @media (max-width: 600px) {
+      /* La configuración del problema va en un panel que empieza cerrado. */
+      #panel-toggle { display: block; align-self: stretch; margin-bottom: 1rem; }
+      body:not(.panel-open) #controls, body:not(.panel-open) #editor > div:first-child { display: none; }
+      #solve { margin-bottom: 1rem; }
       body { margin: 1rem; }
       #controls { flex-wrap: wrap; justify-content: center; }
       #controls input, button { min-height: 44px; font-size: 1rem; }
@@ -42,6 +47,7 @@
 </head>
 <body>
   <h1>Blockus</h1>
+  <button id="panel-toggle" aria-expanded="false">▸ Configurar problema</button>
   <div id="controls">
     <label>Filas <input id="rows" type="number" value="6"></label>
     <label>Columnas <input id="cols" type="number" value="5"></label>
