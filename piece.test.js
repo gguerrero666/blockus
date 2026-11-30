@@ -32,7 +32,7 @@ test('rechaza celdas separadas, con un mensaje', () => {
 });
 
 test('rechaza una lista sin piezas con el mensaje «Añade al menos una pieza.»', () => {
-  assert.deepStrictEqual(validatePieceList([]), { ok: false, message: 'Mensaje cambiado para romper el test.' });
+  assert.deepStrictEqual(validatePieceList([]), { ok: false, message: 'Añade al menos una pieza.' });
 });
 
 test('acepta una lista con al menos una pieza', () => {
