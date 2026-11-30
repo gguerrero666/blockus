@@ -68,6 +68,7 @@ function showMessage(text) {
 // Mientras se busca, el problema no se puede cambiar (tamaño ni piezas):
 // así el resultado siempre corresponde a lo que se ve en pantalla.
 function setEditingLocked(locked) {
+  if (locked) cancelDrag(); // un arrastre ya empezado tampoco puede quitar piezas
   document.getElementById('rows').disabled = locked;
   document.getElementById('cols').disabled = locked;
   document.getElementById('add-piece').disabled = locked;
@@ -132,6 +133,7 @@ function markedCells() {
 }
 
 function renderPieceList() {
+  cancelDrag(); // la pieza que se estuviera arrastrando va a desaparecer
   pieceList.innerHTML = '';
   for (const [index, piece] of pieces.entries()) {
     const mini = document.createElement('canvas');
@@ -152,21 +154,84 @@ function renderPieceList() {
       miniCtx.lineTo(c2 * MINI, r2 * MINI);
       miniCtx.stroke();
     }
-    const remove = document.createElement('button');
-    const icon = document.createElement('img');
-    icon.src = 'trash.png';
-    icon.alt = 'Quitar pieza';
-    remove.appendChild(icon);
-    remove.title = 'Quitar pieza';
-    // El segundo clic de un doble clic caería sobre la pieza que ocupa el hueco: se ignora.
-    remove.addEventListener('click', (e) => {
-      if (e.detail <= 1) removePiece(index);
-    });
     const item = document.createElement('div');
     item.className = 'piece';
-    item.append(mini, remove);
+    item.appendChild(mini);
+    makeDraggable(item, index);
     pieceList.appendChild(item);
   }
+}
+
+// Bote de basura: solo se ve mientras se arrastra una pieza.
+const trashBin = document.getElementById('trash');
+const drag = createDrag({
+  trash: {
+    show: () => trashBin.classList.add('visible'),
+    hide: () => trashBin.classList.remove('visible'),
+    contains: ({ x, y }) => {
+      const box = trashBin.getBoundingClientRect();
+      return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    },
+  },
+  removePiece,
+});
+
+// La pieza pulsada en este momento (solo puede haber una) y el puntero que la sostiene.
+let held = null;
+
+// Devuelve la pieza a su lugar y deja de seguir a su puntero.
+function releaseHeld() {
+  held.item.style.transform = '';
+  held.item.classList.remove('dragging');
+  held = null;
+}
+
+function cancelDrag() {
+  if (!held) return;
+  releaseHeld();
+  drag.cancel();
+}
+
+// El bote va abajo, salvo que la pieza ya esté en esa franja: así un movimiento mínimo no la borra.
+function placeTrashBin(item) {
+  trashBin.classList.remove('top');
+  const overlaps = item.getBoundingClientRect().bottom > trashBin.getBoundingClientRect().top;
+  trashBin.classList.toggle('top', overlaps);
+}
+
+// Conecta el mouse o el dedo con el arrastre; la pieza sigue al puntero y al terminar vuelve a su lugar.
+function makeDraggable(item, index) {
+  const point = (e) => ({ x: e.clientX, y: e.clientY });
+  // Solo atiende al puntero que sostiene esta pieza.
+  const on = (type, handler) =>
+    item.addEventListener(type, (e) => {
+      if (held && held.item === item && held.pointerId === e.pointerId) handler(e);
+    });
+
+  item.addEventListener('pointerdown', (e) => {
+    if (held || e.button !== 0) return;
+    e.preventDefault();
+    item.setPointerCapture(e.pointerId);
+    // pageX y pageY incluyen el desplazamiento de la página, por si se usa la rueda al arrastrar.
+    held = { item, pointerId: e.pointerId, pageX: e.pageX, pageY: e.pageY };
+    placeTrashBin(item);
+    drag.down(index, point(e));
+  });
+  on('pointermove', (e) => {
+    // Sin botones pulsados: se soltó sin que llegara el aviso.
+    if (e.buttons === 0) return cancelDrag();
+    drag.move(point(e));
+    if (trashBin.classList.contains('visible')) {
+      item.classList.add('dragging');
+      item.style.transform = `translate(${e.pageX - held.pageX}px, ${e.pageY - held.pageY}px)`;
+    }
+  });
+  on('pointerup', (e) => {
+    releaseHeld();
+    drag.up(point(e));
+  });
+  on('pointercancel', cancelDrag);
+  on('lostpointercapture', cancelDrag);
 }
 
 // Tras cambiar las piezas, el resultado en pantalla ya no les corresponde.

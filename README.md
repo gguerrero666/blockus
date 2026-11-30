@@ -27,9 +27,11 @@ Es el problema que aparece al abrir la página.
 
 ## Cómo usarla
 
+Funciona en la computadora y en el teléfono.
+
 1. **Tablero:** escribe el número de filas y columnas (enteros de 1 a 20).
-2. **Añadir una pieza:** márcala con clics en la cuadrícula de 5 × 5 y pulsa "Añadir pieza". Sus celdas deben estar unidas por los lados.
-3. **Quitar una pieza:** pasa el mouse sobre ella y haz clic en el bote de basura.
+2. **Añadir una pieza:** márcala con clics o toques en la cuadrícula de 5 × 5 y pulsa "Añadir pieza". Sus celdas deben estar unidas por los lados.
+3. **Quitar una pieza:** arrástrala, con el mouse o con el dedo, y suéltala sobre el bote de basura que aparece en el borde de la pantalla. Si la sueltas en otro sitio, no se quita.
 4. **Resolver:** pulsa "Resolver" después de cambiar el tablero o las piezas.
 
 La búsqueda se corta a los 10 segundos. Mientras dura, no se pueden cambiar el tablero ni las piezas.

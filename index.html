@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blockus problem</title>
   <style>
     body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; margin: 2rem; }
@@ -14,11 +15,29 @@
     #draw div.on { background: #4a90d9; }
     #draw.locked, #piece-list.locked { pointer-events: none; opacity: 0.5; }
     #piece-list { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
-    .piece { position: relative; display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
-    .piece button { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 0; border: none; background: none; cursor: pointer; }
-    .piece button img { display: block; width: 24px; height: 24px; }
-    .piece:hover button { display: block; }
+    /* touch-action: un dedo sobre una pieza la arrastra en vez de desplazar la página. */
+    .piece { position: relative; display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .piece.dragging { z-index: 2; }
+    /* El bote queda fijo en un borde de la pantalla para estar siempre a la vista, sin mover el contenido. */
+    #trash { visibility: hidden; position: fixed; z-index: 1; bottom: 1rem; left: 1rem; right: 1rem; max-width: 24rem; margin: 0 auto; display: flex; justify-content: center; padding: 0.75rem; background: #fff; border: 2px dashed #888; border-radius: 8px; }
+    #trash.top { top: 1rem; bottom: auto; }
+    #trash.visible { visibility: visible; }
+    #trash img { width: 48px; height: 48px; }
     #piece-message { color: #b00020; min-height: 1.2rem; }
+    /* Un tablero más ancho que la pantalla se reduce sin deformarse. */
+    #board { max-width: 100%; height: auto; }
+    /* Pantallas estrechas (teléfono en vertical): todo apilado y fácil de tocar. */
+    @media (max-width: 600px) {
+      body { margin: 1rem; }
+      #controls { flex-wrap: wrap; justify-content: center; }
+      #controls input, button { min-height: 44px; font-size: 1rem; }
+      #editor { flex-direction: column; align-items: center; align-self: stretch; text-align: center; }
+      #editor > div:last-child { align-self: stretch; }
+      #draw { grid-template-columns: repeat(5, 48px); justify-content: center; }
+      #draw div { width: 48px; height: 48px; }
+      #piece-list { justify-content: center; }
+      .piece { min-width: 44px; min-height: 44px; }
+    }
   </style>
 </head>
 <body>
@@ -38,6 +57,7 @@
     <div>
       <h3>Piezas del problema</h3>
       <div id="piece-list"></div>
+      <div id="trash"><img src="trash.png" alt="Bote de basura"></div>
     </div>
   </div>
   <canvas id="board"></canvas>
@@ -48,6 +68,7 @@
   <script src="size.js"></script>
   <script src="piece.js"></script>
   <script src="search.js"></script>
+  <script src="drag.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
