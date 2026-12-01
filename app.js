@@ -234,10 +234,14 @@ function makeDraggable(item, index) {
   on('lostpointercapture', cancelDrag);
 }
 
-// Tras cambiar las piezas, el resultado en pantalla ya no les corresponde.
+// Tras cambiar el tablero o las piezas, el resultado en pantalla ya no les corresponde.
+function showSolveNotice() {
+  showMessage('Pulsa "Resolver" para calcular la solución.');
+}
+
 function onPiecesChanged() {
   renderPieceList();
-  showMessage('Pulsa "Resolver" para calcular la solución con las piezas actuales.');
+  showSolveNotice();
 }
 
 function removePiece(index) {
@@ -283,6 +287,10 @@ panelToggle.addEventListener('click', () => {
   panelToggle.setAttribute('aria-expanded', open);
 });
 
+// 'input' salta en cuanto cambia el valor, al escribir o con las flechas del campo.
+for (const id of ['rows', 'cols']) {
+  document.getElementById(id).addEventListener('input', showSolveNotice);
+}
 document.getElementById('add-piece').addEventListener('click', addPiece);
 document.getElementById('solve').addEventListener('click', run);
 renderPieceList();
